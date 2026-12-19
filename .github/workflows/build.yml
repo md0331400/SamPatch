@@ -1,0 +1,175 @@
+name: Build Manager
+
+on:
+  push:
+    tags: [ "*" ]
+    branches: [ "main" ]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'app/**'
+      - 'apd/**'
+      - 'build.gradle.kts'
+      - 'gradle/libs.versions.toml'
+      - 'version.properties'
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - '.github/workflows/build.yml'
+      - 'app/**'
+      - 'apd/**'
+      - 'build.gradle.kts'
+      - 'gradle/libs.versions.toml'
+      - 'version.properties'
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build-manager:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # Job-level so step `if: env.SIGNING_KEY ...` conditions can see it.
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Generate version
+        id: parse_version
+        run: |
+          COMMIT_NUM=$(git rev-list --count HEAD)
+          source version.properties
+          VERSION=$((managerVersionEpoch + COMMIT_NUM))
+          echo "Generated Version: $VERSION"
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: jetbrains
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install toolchain
+        run: |
+          rustup default stable
+          rustup update stable
+          cargo install cargo-ndk
+          rustup target install aarch64-linux-android
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apd
+          cache-targets: false
+
+      - name: Restore binary assets from base64
+        run: |
+          bash scripts/decode-binaries.sh
+          chmod +x gradlew
+
+      - name: Build with Gradle
+        run: |
+          echo 'org.gradle.parallel=true' >> gradle.properties
+          echo 'org.gradle.vfs.watch=true' >> gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx2048m' >> gradle.properties
+          echo 'android.native.buildOutput=verbose' >> gradle.properties
+          sed -i 's/org.gradle.configuration-cache=true//g' gradle.properties
+          ./gradlew clean assembleDebug assembleRelease
+          echo "BUILD_TOOL_VERSION=$(ls /usr/local/lib/android/sdk/build-tools/ | tail -n 1)" >> $GITHUB_ENV
+
+      - name: Sign Release (v2 only)
+        id: sign_app
+        if: ${{ env.SIGNING_KEY != '' }}
+        continue-on-error: true
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          BUILD_TOOLS_VERSION: ${{ env.BUILD_TOOL_VERSION }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/sampatch-signing.jks"
+          export KEYSTORE_FILE="$RUNNER_TEMP/sampatch-signing.jks"
+          SIGNED=$(bash .github/scripts/sign_v2_only.sh app/build/outputs/apk/release | tail -n 1)
+          echo "signedReleaseFile=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "signedReleaseFile0=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "signedReleaseFiles=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "nofSignedReleaseFiles=1" >> "$GITHUB_OUTPUT"
+
+      - name: Sign Debug APK (v2 only)
+        id: sign_debug_app
+        if: ${{ env.SIGNING_KEY != '' }}
+        continue-on-error: true
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          BUILD_TOOLS_VERSION: ${{ env.BUILD_TOOL_VERSION }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$SIGNING_KEY" | base64 -d > "$RUNNER_TEMP/sampatch-signing.jks"
+          export KEYSTORE_FILE="$RUNNER_TEMP/sampatch-signing.jks"
+          SIGNED=$(bash .github/scripts/sign_v2_only.sh app/build/outputs/apk/debug | tail -n 1)
+          echo "signedReleaseFile=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "signedReleaseFile0=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "signedReleaseFiles=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "nofSignedReleaseFiles=1" >> "$GITHUB_OUTPUT"
+
+      - name: Upload mappings
+        uses: actions/upload-artifact@v7
+        with:
+          name: "mappings"
+          path: "app/build/outputs/mapping/release/"
+
+      - name: Upload build artifact1
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        if: ${{ env.SIGNING_KEY != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: SamPatch-Release
+          path: |
+            ${{ steps.sign_app.outputs.signedReleaseFile }}
+
+      - name: Upload build artifact2
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        if: ${{ env.SIGNING_KEY != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: SamPatch-Debug
+          path: |
+            ${{ steps.sign_debug_app.outputs.signedReleaseFile }}
+
+      - name: Upload unsigned debug APK (no signing key configured)
+        if: ${{ env.SIGNING_KEY == '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: SamPatch-Debug-Unsigned
+          path: |
+            app/build/outputs/apk/debug/*.apk
+
+      - name: Release apk
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        if: ${{ env.SIGNING_KEY != '' && github.ref_type == 'tag' }}
+        continue-on-error: true
+        uses: ncipollo/release-action@v1
+        with:
+          token: ${{ github.token }}
+          tag: ${{ steps.parse_version.outputs.VERSION }}
+          artifacts: ${{steps.sign_app.outputs.signedReleaseFile}}
+          generateReleaseNotes: true
+          makeLatest: true
+          replacesArtifacts: true
