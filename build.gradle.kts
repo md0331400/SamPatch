@@ -60,6 +60,24 @@ fun getVersionName(): String {
     return getGitDescribe()
 }
 
+// Surface the root build failure as a GitHub Actions annotation so it is
+// visible on the run page without opening the full log.
+gradle.buildFinished {
+    val failure = failure
+    if (failure != null) {
+        var cause: Throwable? = failure
+        var depth = 0
+        while (cause != null && depth < 6) {
+            val msg = (cause.message ?: cause.javaClass.name)
+                .replace("\n", " | ")
+                .take(500)
+            println("::error::BUILD_FAILURE[$depth] ${cause.javaClass.simpleName}: $msg")
+            cause = cause.cause
+            depth++
+        }
+    }
+}
+
 tasks.register("printVersion") {
     doLast {
         println("Version code: ${project.extra["managerVersionCode"]}")
