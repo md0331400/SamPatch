@@ -47,9 +47,11 @@ Package: `com.amisayem.sampatch`. License: GPL-3.0 (see LICENSE).
 ## Binary assets
 
 Six binary files (prebuilt `.so` libraries, launcher icon PNGs, Gradle
-wrapper jar) are stored in the repo as base64 text with a `.b64` suffix
-next to their original paths, because the initial push went through a
-text-only channel. `scripts/decode-binaries.sh` restores the originals;
+wrapper jar) are stored in the repo as base64 text under `binary-assets/`
+(mirroring their original paths, with a `.b64` suffix), because the
+initial push went through a text-only channel. They must not live inside
+`app/src/main/res/` — the Android resource compiler rejects non-resource
+files there. `scripts/decode-binaries.sh` restores the originals;
 CI runs it automatically before building. For a local build, run it once
 after cloning. The fastlane icon symlink is not in the repo; it pointed
 at `app/src/main/ic_launcher-playstore.png`.
