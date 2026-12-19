@@ -222,8 +222,8 @@ fun APCard(
                 Modifier.shadow(
                     elevation = 2.dp,
                     shape = shape,
-                    ambientColor = Color(0x140F172A),
-                    spotColor = Color(0x140F172A),
+                    ambientColor = Color(0x141C1610),
+                    spotColor = Color(0x141C1610),
                 )
             } else Modifier
         )
@@ -485,7 +485,7 @@ fun APSwitch(
     val thumbColor = when {
         !enabled -> Color.White.copy(alpha = 0.6f)
         checked -> colors.onAccent
-        colors.isDark -> Color(0xFFD0D7E4)
+        colors.isDark -> Color(0xFFE3D8CB)
         else -> Color.White
     }
 

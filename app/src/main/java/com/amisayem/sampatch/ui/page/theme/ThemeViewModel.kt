@@ -61,8 +61,8 @@ class ThemeViewModel(
                     else -> 1
                 }),
                 keyColor = settingsRepo.getInt("key_color", 0),
-                useSystemAccent = settingsRepo.getBoolean("use_system_color_theme", true),
-                accentPreset = settingsRepo.getString("custom_color", "blue"),
+                useSystemAccent = settingsRepo.getBoolean("use_system_color_theme", false),
+                accentPreset = settingsRepo.getString("custom_color", "orange"),
                 uiMode = UiMode.fromValue(settingsRepo.getString("ui_mode", UiMode.APatch.value)).value,
             )
         }

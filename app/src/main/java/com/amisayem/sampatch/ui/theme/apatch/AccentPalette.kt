@@ -20,6 +20,7 @@ data class AccentPreset(
 )
 
 val AccentPresets: List<AccentPreset> = listOf(
+    AccentPreset("orange", R.string.orange_theme, Color(0xFFD95D0F), Color(0xFFF07D1A)),
     AccentPreset("blue", R.string.blue_theme, Color(0xFF2563EB), Color(0xFF60A5FA)),
     AccentPreset("indigo", R.string.indigo_theme, Color(0xFF4F46E5), Color(0xFF818CF8)),
     AccentPreset("cyan", R.string.cyan_theme, Color(0xFF0891B2), Color(0xFF22D3EE)),
@@ -30,7 +31,6 @@ val AccentPresets: List<AccentPreset> = listOf(
     AccentPreset("lime", R.string.lime_theme, Color(0xFF84CC16), Color(0xFFBEF264)),
     AccentPreset("amber", R.string.amber_theme, Color(0xFFD97706), Color(0xFFFBBF24)),
     AccentPreset("yellow", R.string.yellow_theme, Color(0xFFCA8A04), Color(0xFFFACC15)),
-    AccentPreset("orange", R.string.orange_theme, Color(0xFFEA580C), Color(0xFFFB923C)),
     AccentPreset("deep_orange", R.string.deep_orange_theme, Color(0xFFDC2626), Color(0xFFF87171)),
     AccentPreset("red", R.string.red_theme, Color(0xFFE11D48), Color(0xFFFB7185)),
     AccentPreset("pink", R.string.pink_theme, Color(0xFFDB2777), Color(0xFFF472B6)),
