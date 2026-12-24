@@ -1,6 +1,7 @@
 package com.amisayem.sampatch.ui.page.superuser
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.amisayem.sampatch.APApplication
+import com.amisayem.sampatch.R
 import com.amisayem.sampatch.apApp
 import com.amisayem.sampatch.data.AppInfo
 import com.amisayem.sampatch.data.AppRepository
@@ -131,6 +134,16 @@ class SuperUserViewModel(
         if (!state.hasLoaded || state.error != null) fetchAppList()
     }
 
+    private suspend fun notifyToggleFailed() {
+        withContext(Dispatchers.Main) {
+            Toast.makeText(
+                apApp,
+                apApp.getString(R.string.su_toggle_failed),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     fun toggleSu(app: AppInfo, granted: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val nativeOk = if (granted) {
@@ -141,6 +154,7 @@ class SuperUserViewModel(
             }
             if (!nativeOk) {
                 Log.e("SuperUserVM", "toggleSu (granted=$granted) failed for uid ${app.uid}")
+                notifyToggleFailed()
                 return@launch
             }
 
@@ -172,6 +186,7 @@ class SuperUserViewModel(
             }
             if (!nativeOk) {
                 Log.e("SuperUserVM", "toggleExclude (excluded=$excluded) failed for uid ${app.uid}")
+                notifyToggleFailed()
                 return@launch
             }
 

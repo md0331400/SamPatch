@@ -152,7 +152,17 @@ class PatchEngine(
                             onError("empty extra section")
                             break
                         }
-                        val type = KPModel.ExtraType.valueOf(extra["type"]!!.uppercase())
+                        val typeName = extra["type"]
+                        if (typeName == null) {
+                            onError("missing extra type")
+                            break
+                        }
+                        val type = KPModel.ExtraType.entries
+                            .find { it.name == typeName.uppercase() }
+                        if (type == null) {
+                            onError("unknown extra type: $typeName")
+                            break
+                        }
                         var event = extra["event"].toString()
                         if (event.isEmpty()) event = KPModel.TriggerEvent.PRE_KERNEL_INIT.event
 

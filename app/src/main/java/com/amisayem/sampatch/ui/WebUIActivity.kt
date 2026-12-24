@@ -198,8 +198,12 @@ class WebUIActivity : ComponentActivity() {
     }
 
     private suspend fun setupWebView() {
-        val moduleId = intent.getStringExtra("id")!!
-        val name = intent.getStringExtra("name")!!
+        val moduleId = intent.getStringExtra("id")
+        val name = intent.getStringExtra("name")
+        if (moduleId == null || name == null) {
+            finish()
+            return
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             @Suppress("DEPRECATION")
             setTaskDescription(ActivityManager.TaskDescription("SamPatch - $name"))
