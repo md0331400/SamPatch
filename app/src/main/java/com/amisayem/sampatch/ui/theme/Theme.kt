@@ -32,13 +32,12 @@ fun MiuixAppTheme(
     content: @Composable () -> Unit
 ) {
     val isDark = isSystemInDarkTheme()
+    // SamPatch identity: orange key color unless the user picked another.
+    val seed = keyColor ?: Color(0xFFF07D1A)
     val controller = when (colorMode) {
-        1 -> ThemeController(ColorSchemeMode.Light)
-        2 -> ThemeController(ColorSchemeMode.Dark)
-        3 -> ThemeController(ColorSchemeMode.MonetSystem, keyColor = keyColor, isDark = isDark)
-        4 -> ThemeController(ColorSchemeMode.MonetLight, keyColor = keyColor)
-        5 -> ThemeController(ColorSchemeMode.MonetDark, keyColor = keyColor)
-        else -> ThemeController(ColorSchemeMode.System)
+        1, 4 -> ThemeController(ColorSchemeMode.MonetLight, keyColor = seed)
+        2, 5 -> ThemeController(ColorSchemeMode.MonetDark, keyColor = seed)
+        else -> ThemeController(ColorSchemeMode.MonetSystem, keyColor = seed, isDark = isDark)
     }
     return MiuixTheme(
         controller = controller,

@@ -163,7 +163,6 @@ fun HomeScreenMiuix(
                         UpdateCard(uiState)
                     }
                     InfoCard(uiState)
-                    LearnMoreCard()
                 }
             }
         }
@@ -338,27 +337,3 @@ fun UpdateCard(state: HomeUiState) {
     }
 }
 
-@Composable
-fun LearnMoreCard() {
-    val uriHandler = LocalUriHandler.current
-    val url = "https://apatch.dev"
-
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        BasicComponent(
-            title = stringResource(R.string.home_learn_apatch),
-            summary = stringResource(R.string.home_click_to_learn_apatch),
-            endActions = {
-                Icon(
-                    imageVector = MiuixIcons.Link,
-                    tint = colorScheme.onSurface,
-                    contentDescription = null
-                )
-            },
-            onClick = {
-                uriHandler.openUri(url)
-            },
-        )
-    }
-}

@@ -151,7 +151,6 @@ internal fun HomeScreenAPatch(modifier: Modifier, viewModel: HomeViewModel) {
                     state.newVersionInfo?.let { UpdateCard(it) }
                 }
                 InfoCard(state)
-                APatchLearnMoreCard()
             }
         }
     }
@@ -765,58 +764,3 @@ private fun UpdateCard(newVersion: LatestVersionInfo) {
     }
 }
 
-@Composable
-private fun APatchLearnMoreCard() {
-    val uriHandler = LocalUriHandler.current
-    val colors = APatchTheme.colors
-
-    APCard(
-        shape = RoundedCornerShape(20.dp),
-        onClick = { uriHandler.openUri("https://apatch.dev") },
-        contentPadding = PaddingValues(18.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(colors.accentSubtle),
-                contentAlignment = Alignment.Center,
-            ) {
-                APIcon(
-                    imageVector = Icons.Rounded.Info,
-                    contentDescription = null,
-                    tint = colors.accent,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                APText(
-                    text = stringResource(R.string.home_learn_apatch),
-                    style = APatchTheme.typography.titleSmall,
-                    color = colors.textPrimary,
-                )
-                APText(
-                    text = stringResource(R.string.home_click_to_learn_apatch),
-                    style = APatchTheme.typography.bodySmall,
-                    color = colors.textSecondary,
-                )
-            }
-
-            APIcon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                contentDescription = null,
-                tint = colors.textTertiary,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-    }
-}
