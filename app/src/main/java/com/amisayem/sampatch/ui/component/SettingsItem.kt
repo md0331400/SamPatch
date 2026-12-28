@@ -88,7 +88,7 @@ fun SwitchItem(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(if (checked && enabled) colors.accentSubtle else colors.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
@@ -152,7 +152,7 @@ fun ActionItem(
             Box(
                 modifier = Modifier
                     .size(36.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .background(colors.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {

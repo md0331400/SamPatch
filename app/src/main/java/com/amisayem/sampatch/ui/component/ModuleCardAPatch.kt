@@ -25,7 +25,7 @@ internal fun ModuleCardAPatch(
     onLongClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val indication = APPressOverlayIndication(shape, pressedScale = MODULE_CARD_PRESSED_SCALE)
     val pressModifier = if (onClick != null) {
         Modifier.combinedClickable(

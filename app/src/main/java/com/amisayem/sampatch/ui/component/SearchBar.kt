@@ -109,7 +109,7 @@ fun SearchAppBar(
         Row(
             modifier = Modifier
                 .weight(1f)
-                .height(44.dp)
+                .height(48.dp)
                 .clip(pillShape)
                 .background(colors.surface, pillShape)
                 .border(1.dp, borderColor, pillShape)

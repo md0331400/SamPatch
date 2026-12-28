@@ -147,14 +147,20 @@ fun SuperUserScreenAPatch(
                             }
                         )
                     }
-                } else if (uiState.error != null) {
+                } else {
                     item {
                         Box(
                             modifier = Modifier.fillParentMaxSize(),
                             contentAlignment = Alignment.Center
                         ) {
                             APText(
-                                stringResource(R.string.list_load_failed),
+                                stringResource(
+                                    when {
+                                        uiState.error != null -> R.string.list_load_failed
+                                        !uiState.hasLoaded -> R.string.su_loading
+                                        else -> R.string.su_empty
+                                    }
+                                ),
                                 textAlign = TextAlign.Center
                             )
                         }

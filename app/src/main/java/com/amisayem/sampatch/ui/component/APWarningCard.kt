@@ -42,7 +42,7 @@ fun APWarningCard(
         containerColor = container,
         contentColor = fg,
         borderColor = border,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         onClick = onClick,
     ) {
         Row(

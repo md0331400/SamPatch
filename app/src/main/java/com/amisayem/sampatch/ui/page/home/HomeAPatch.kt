@@ -347,18 +347,16 @@ private fun KStatusCard(
 
     val containerColor = when {
         isJailbreak -> colors.accentSubtle
-        working -> colors.accent
+        working -> colors.surface
         needUpdate -> colors.warning
         else -> colors.surfaceVariant
     }
     val contentColor = when {
-        isJailbreak -> colors.textPrimary
-        working -> colors.onAccent
         needUpdate -> colors.onWarning
         else -> colors.textPrimary
     }
-    val secondaryText = contentColor.copy(alpha = 0.78f)
-    val filled = working || needUpdate
+    val secondaryText = if (needUpdate) contentColor.copy(alpha = 0.78f) else colors.textSecondary
+    val filled = needUpdate
 
     val statusIcon = when {
         isJailbreak -> Icons.Rounded.LockOpen
@@ -429,11 +427,15 @@ private fun KStatusCard(
         shape = RoundedCornerShape(20.dp),
         containerColor = containerColor,
         contentColor = contentColor,
-        borderColor = if (filled) Color.Transparent else colors.borderStrong,
+        borderColor = when {
+            filled -> Color.Transparent
+            working -> colors.accentBorder
+            else -> colors.borderStrong
+        },
         onClick = if (!isJailbreak && !working) {
             { navigator.navigateToModeSelect() }
         } else null,
-        contentPadding = PaddingValues(18.dp),
+        contentPadding = PaddingValues(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -443,8 +445,8 @@ private fun KStatusCard(
             APIcon(
                 imageVector = statusIcon,
                 contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(26.dp),
+                tint = if (working) colors.accent else contentColor,
+                modifier = Modifier.size(24.dp),
             )
 
             Column(
@@ -476,9 +478,9 @@ private fun KStatusCard(
                     APButton(
                         onClick = mainAction,
                         variant = if (filled) APButtonVariant.Secondary else APButtonVariant.Primary,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     ) {
-                        APText(mainLabel, style = APatchTheme.typography.labelMedium)
+                        APText(mainLabel, style = APatchTheme.typography.labelLarge)
                     }
                 } else {
                     APCircularProgress(size = 18.dp, strokeWidth = 2.dp, color = contentColor)
@@ -497,7 +499,7 @@ private fun KStatusCard(
                             }
                         },
                         variant = APButtonVariant.Tonal,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     ) {
                         APText(stringResource(R.string.jailbreak), style = APatchTheme.typography.labelMedium)
                     }
@@ -515,17 +517,16 @@ private fun APatchAStatusCard(apState: APApplication.State) {
     val working = apState == APApplication.State.ANDROIDPATCH_INSTALLED
 
     val containerColor = when {
-        working -> colors.accent
+        working -> colors.surface
         warning -> colors.warning
         else -> colors.surfaceVariant
     }
     val contentColor = when {
-        working -> colors.onAccent
         warning -> colors.onWarning
         else -> colors.textPrimary
     }
-    val secondaryText = contentColor.copy(alpha = 0.78f)
-    val filled = working || warning
+    val secondaryText = if (warning) contentColor.copy(alpha = 0.78f) else colors.textSecondary
+    val filled = warning
 
     val statusIcon = when (apState) {
         APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> Icons.Rounded.Block
@@ -561,8 +562,12 @@ private fun APatchAStatusCard(apState: APApplication.State) {
         shape = RoundedCornerShape(20.dp),
         containerColor = containerColor,
         contentColor = contentColor,
-        borderColor = if (filled) Color.Transparent else colors.borderStrong,
-        contentPadding = PaddingValues(18.dp),
+        borderColor = when {
+            filled -> Color.Transparent
+            working -> colors.accentBorder
+            else -> colors.borderStrong
+        },
+        contentPadding = PaddingValues(16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -572,8 +577,8 @@ private fun APatchAStatusCard(apState: APApplication.State) {
             APIcon(
                 imageVector = statusIcon,
                 contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(26.dp),
+                tint = if (working) colors.accent else contentColor,
+                modifier = Modifier.size(24.dp),
             )
 
             Column(
@@ -613,7 +618,7 @@ private fun APatchAStatusCard(apState: APApplication.State) {
                             }
                         },
                         variant = if (filled) APButtonVariant.Secondary else APButtonVariant.Primary,
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 9.dp),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     ) {
                         APText(actionLabel, style = APatchTheme.typography.labelMedium)
                     }

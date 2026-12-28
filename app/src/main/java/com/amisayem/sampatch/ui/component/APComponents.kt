@@ -264,7 +264,7 @@ fun APButton(
     variant: APButtonVariant = APButtonVariant.Primary,
     enabled: Boolean = true,
     shape: Shape = RoundedCornerShape(14.dp),
-    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 11.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
     val colors = APatchTheme.colors
@@ -345,8 +345,8 @@ fun APIconButton(
     containerColor: Color = APatchTheme.colors.surfaceVariant.copy(alpha = 0.65f),
     contentColor: Color = APatchTheme.colors.textPrimary,
     borderColor: Color = APatchTheme.colors.border,
-    size: Dp = 40.dp,
-    shape: Shape = RoundedCornerShape(13.dp),
+    size: Dp = 44.dp,
+    shape: Shape = RoundedCornerShape(14.dp),
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -394,7 +394,7 @@ fun APFloatingActionButton(
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
         label = "fabScale",
     )
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(20.dp)
     val background = if (tonal) colors.surface else colors.accent
     val foreground = if (tonal) colors.textPrimary else colors.onAccent
 

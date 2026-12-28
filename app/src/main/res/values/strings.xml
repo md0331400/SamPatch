@@ -407,4 +407,6 @@
     <string name="webui_download_complete">Downloaded %1$s</string>
     <string name="webui_download_failed">Download failed: %1$s</string>
     <string name="su_toggle_failed">Failed to update superuser permission. Is SamPatch working correctly?</string>
+    <string name="su_empty">No apps found</string>
+    <string name="su_loading">Loading apps…</string>
 </resources>
