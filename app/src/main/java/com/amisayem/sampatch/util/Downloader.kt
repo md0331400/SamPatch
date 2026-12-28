@@ -163,44 +163,46 @@ private fun sanitizeFileName(name: String): String =
  * with the integer versionCode (the parser below reads the release name
  * as the version code and downloads the first .apk asset).
  */
-private const val UPDATE_GITHUB_REPO = "md0331400/SamPatch"
+private const val UPDATE_GITHUB_REPO = "md0331400/My-Native-Application"
 
 fun checkNewVersion(): LatestVersionInfo {
     val defaultValue = LatestVersionInfo()
     if (UPDATE_GITHUB_REPO.isBlank()) {
         return defaultValue
     }
-    val url = "https://api.github.com/repos/$UPDATE_GITHUB_REPO/releases/latest"
+    // The releases repo is shared with other apps, so do not trust
+    // /releases/latest: scan recent releases for the newest SamPatch one,
+    // identified by a tag like "sampatch-10240" (digits = versionCode).
+    val url = "https://api.github.com/repos/$UPDATE_GITHUB_REPO/releases?per_page=30"
     runCatching {
         apApp.okhttpClient.newCall(okhttp3.Request.Builder().url(url).build()).execute()
             .use { response ->
                 if (!response.isSuccessful) {
                     return defaultValue
                 }
-                val body = response.body.string()
-
-                val json = org.json.JSONObject(body)
-                val changelog = json.optString("body")
-                // Release name must be the integer versionCode (e.g. "10240").
-                // Tolerate a leading "v" or surrounding text by taking the
-                // first run of digits; fall back to the tag name.
-                val versionCode = listOf(json.optString("name"), json.optString("tag_name"))
-                    .firstNotNullOfOrNull { Regex("""\d+""").find(it)?.value?.toIntOrNull() }
-                    ?: return defaultValue
-
-                val assets = json.getJSONArray("assets")
-                for (i in 0 until assets.length()) {
-                    val asset = assets.getJSONObject(i)
-                    val name = asset.getString("name")
-                    if (!name.endsWith(".apk")) {
-                        continue
+                val releases = org.json.JSONArray(response.body.string())
+                var best: LatestVersionInfo? = null
+                for (i in 0 until releases.length()) {
+                    val json = releases.getJSONObject(i)
+                    if (json.optBoolean("draft") || json.optBoolean("prerelease")) continue
+                    val tag = json.optString("tag_name")
+                    if (!tag.startsWith("sampatch-", ignoreCase = true)) continue
+                    val versionCode = Regex("""\d+""").find(tag)?.value?.toIntOrNull()
+                        ?: continue
+                    if (best != null && versionCode <= best.versionCode) continue
+                    val assets = json.optJSONArray("assets") ?: continue
+                    for (j in 0 until assets.length()) {
+                        val asset = assets.getJSONObject(j)
+                        if (!asset.getString("name").endsWith(".apk")) continue
+                        best = LatestVersionInfo(
+                            versionCode,
+                            asset.getString("browser_download_url"),
+                            json.optString("body")
+                        )
+                        break
                     }
-                    val downloadUrl = asset.getString("browser_download_url")
-
-                    return LatestVersionInfo(
-                        versionCode, downloadUrl, changelog
-                    )
                 }
+                return best ?: defaultValue
             }
     }
     return defaultValue
