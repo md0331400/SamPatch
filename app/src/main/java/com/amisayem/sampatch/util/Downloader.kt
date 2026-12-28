@@ -163,7 +163,7 @@ private fun sanitizeFileName(name: String): String =
  * with the integer versionCode (the parser below reads the release name
  * as the version code and downloads the first .apk asset).
  */
-private const val UPDATE_GITHUB_REPO = ""
+private const val UPDATE_GITHUB_REPO = "md0331400/SamPatch"
 
 fun checkNewVersion(): LatestVersionInfo {
     val defaultValue = LatestVersionInfo()
@@ -181,7 +181,12 @@ fun checkNewVersion(): LatestVersionInfo {
 
                 val json = org.json.JSONObject(body)
                 val changelog = json.optString("body")
-                val versionCode = json.getInt("name")
+                // Release name must be the integer versionCode (e.g. "10240").
+                // Tolerate a leading "v" or surrounding text by taking the
+                // first run of digits; fall back to the tag name.
+                val versionCode = listOf(json.optString("name"), json.optString("tag_name"))
+                    .firstNotNullOfOrNull { Regex("""\d+""").find(it)?.value?.toIntOrNull() }
+                    ?: return defaultValue
 
                 val assets = json.getJSONArray("assets")
                 for (i in 0 until assets.length()) {
